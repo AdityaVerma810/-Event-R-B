@@ -59,4 +59,24 @@ class EventPage(BaseModel):
     size: int
 
 
+
+class BookingCreate(BaseModel):
+    seats: int = Field(gt=0, le=10)
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_id: int
+    user_id: int
+    seats: int
+    status: str
+    booked_at: datetime
+
+
+class AttendeeOut(BaseModel):
+    name: str
+    email: EmailStr
+    seats: int
     
