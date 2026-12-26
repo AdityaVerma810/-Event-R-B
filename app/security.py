@@ -42,3 +42,11 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     if user is None:
         raise error
     return user
+
+optional_oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
+
+
+def get_optional_user(token: str | None = Depends(optional_oauth2), db: Session = Depends(get_db)) -> User | None:
+    if token is None:
+        return None
+    return get_current_user(token, db)

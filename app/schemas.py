@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, NaiveDatetime, field_validator
 
 
 class UserCreate(BaseModel):
@@ -18,3 +20,43 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class EventCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=2000)
+    venue: str = Field(min_length=1, max_length=200)
+    starts_at: NaiveDatetime  # local time, e.g. 2027-01-10T18:00
+    capacity: int = Field(gt=0, le=100000)
+
+    @field_validator("starts_at")
+    @classmethod
+    def must_be_future(cls, value: datetime) -> datetime:
+        if value <= datetime.now():
+            raise ValueError("starts_at must be in the future")
+        return value
+
+
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: str
+    venue: str
+    starts_at: datetime
+    capacity: int
+    is_published: bool
+    created_by: int
+
+
+class EventPage(BaseModel):
+    items: list[EventOut]
+    total: int
+    page: int
+    size: int
+
+
+    
