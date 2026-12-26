@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Booking, Event, User
-from app.schemas import AttendeeOut, BookingCreate, BookingOut
+from app.schemas import AttendeeOut, BookingCreate, BookingOut, EventOut
 from app.security import get_current_user
 
 router = APIRouter(tags=["bookings"])
@@ -94,3 +94,24 @@ def attendees(
         select(Booking).where(Booking.event_id == event_id, Booking.status == "confirmed")
     ).all()
     return [{"name": b.user.name, "email": b.user.email, "seats": b.seats} for b in bookings]
+
+
+
+@router.get("/events/{event_id}/availability")
+def availability(event_id: int, db: Session = Depends(get_db)):
+    event = db.get(Event, event_id)
+    if event is None:
+        raise HTTPException(404, "Event not found")
+    booked = db.scalar(
+        select(func.coalesce(func.sum(Booking.seats), 0)).where(
+            Booking.event_id == event_id, Booking.status == "confirmed"
+        )
+    )
+    return {"available": event.capacity - booked}
+
+
+@router.get("/users/me/events", response_model=list[EventOut])
+def my_events(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return db.scalars(
+        select(Event).where(Event.created_by == user.id).order_by(Event.id.desc())
+    ).all()

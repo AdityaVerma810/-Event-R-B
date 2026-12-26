@@ -1,3 +1,5 @@
+from fastapi.staticfiles import StaticFiles
+
 from fastapi import FastAPI
 
 from app import auth, bookings, events
@@ -11,3 +13,5 @@ app.include_router(bookings.router)
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
