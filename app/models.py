@@ -33,7 +33,7 @@ class Booking(Base):
     __tablename__ = "bookings"
     __table_args__ = (
         CheckConstraint("seats > 0", name="ck_seats"),
-        # one ACTIVE booking per user per event
+        
         Index(
             "uq_active_booking",
             "event_id",

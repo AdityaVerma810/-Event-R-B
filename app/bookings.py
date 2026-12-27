@@ -19,7 +19,7 @@ def book_seats(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    # A write that changes nothing. It takes SQLite's write lock, so other
+    # A write that changes nothing. It takes SQLite's write lockso other
     # bookings wait here until this one is committed.
     db.execute(update(Event).where(Event.id == event_id).values(capacity=Event.capacity))
 
